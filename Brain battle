@@ -1,0 +1,125 @@
+import flet as ft
+import random
+
+questions = [
+    ["Pizza topping?", ["pepperoni", "ham", "olives"]],
+    ["Something in school bag?", ["pencil", "laptop", "notebook"]],
+    ["Fast food place?", ["mcdonalds", "taco bell", "wendys"]],
+    ["Popular pets?", ["dog", "cat", "bird"]],
+    ["Something people drink?", ["water", "juice", "soda"]],
+    ["School subject?", ["math", "english", "science"]],
+    ["Something cold?", ["ice", "snow", "ice cream"]],
+    ["Popular phone brand?", ["iphone", "samsung", "google"]],
+    ["Popular sport?", ["soccer", "basketball", "baseball"]],
+    ["Popular app?", ["instagram", "tiktok", "snapchat"]],
+]
+
+def main(page: ft.Page):
+    page.title = "Brain Battle"
+    page.bgcolor = "#2323FF"
+
+    score = 0
+    strikes = 0
+    round_num = 1
+    used = []
+
+    game = random.choice(questions)
+    used.append(game)
+    guessed = []
+
+    title = ft.Text("Brain Battle", size=35, color="white")
+    round_text = ft.Text("Round 1", color="white")
+    question = ft.Text(game[0], size=30, color="Black")
+    score_text = ft.Text("Score: 0", color="white")
+    strike_text = ft.Text("Strikes: 0", color="white")
+
+    box = ft.TextField(label="Answer")
+
+    message = ft.Text ("", color="white")
+
+    board = ft.Column()
+
+    def show():
+        board.controls.clear()
+
+        for answer in game[1]:
+            board.controls.append(
+                ft.Text(
+                    answer.upper() if answer in guessed else "???",
+                    size=25,
+                )
+            )
+        page.update()
+
+    def submit(e):
+        nonlocal score, strikes
+
+        answer = box.value.lower().strip()
+
+        if answer in game[1] and answer not in guessed:
+            guessed.append(answer)
+            score += 10
+            message.value = "Correct"
+
+        else:
+            strikes += 1
+            message.value = "Wrong"
+
+        if strikes == 3:
+            message.value = "3 STRIKES"
+
+        if len(guessed) == len(game[1]):
+            message.value = "You got them all"
+
+        score_text.value = "Score: " + str(score)
+        strike_text.value = "Strikes: " + str(strikes)
+
+        box.value = ""
+
+        show()
+
+    def next_round(e):
+        nonlocal game, guessed, strikes, round_num
+
+        round_num += 1
+
+        if round_num > 5:
+            question.value = "GAME OVER"
+            message.value = "Final Score: " + str(score)
+            board.controls.clear()
+            page.update()
+            return
+
+        game = random.choice(questions)
+
+        while game in used:
+            game = random.choice(questions)
+
+        used.append(game)
+
+        guessed = []
+        strikes = 0
+
+        question.value = game[0]
+        round_text.value = "Round " + str(round_num)
+        strike_text.value = "Strikes: 0"
+        message.value = ""
+
+        show()
+
+    show()
+
+    page.add(
+        title,
+        round_text,
+        question,
+        score_text,
+        strike_text,
+        board,
+        box,
+        ft.ElevatedButton("Submit", on_click=submit),
+        ft.ElevatedButton("Next Round", on_click=next_round),
+        message
+    )
+
+ft.run(main=main)
